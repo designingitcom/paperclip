@@ -2101,6 +2101,16 @@ export function createTestHarness(options: TestHarnessOptions): TestHarness {
       },
     },
     agents: {
+      instructions: {
+        async read() {
+          requireCapability(manifest, capabilitySet, "agents.instructions.read");
+          throw new Error("Agent instruction reads require a host service fixture");
+        },
+        async write() {
+          requireCapability(manifest, capabilitySet, "agents.instructions.write");
+          throw new Error("Agent instruction writes require a host service fixture");
+        },
+      },
       async getRuntimeIdentity() {
         requireCapability(manifest, capabilitySet, "agents.lifecycle.manage");
         throw new Error("Agent runtime identity requires a host service fixture");

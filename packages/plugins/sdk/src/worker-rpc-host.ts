@@ -1189,6 +1189,14 @@ export function startWorkerRpcHost(options: WorkerRpcHostOptions): WorkerRpcHost
       },
 
       agents: {
+        instructions: {
+          async read(input) {
+            return callHost("agents.instructions.read", input);
+          },
+          async write(input) {
+            return callHost("agents.instructions.write", input);
+          },
+        },
         async getRuntimeIdentity(agentId, companyId) {
           return callHost("agents.getRuntimeIdentity", { agentId, companyId });
         },

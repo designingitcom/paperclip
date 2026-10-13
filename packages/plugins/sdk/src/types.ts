@@ -1745,6 +1745,10 @@ export type PluginAgentRuntimeIdentity = Pick<PluginAgentRuntimeState, "revision
 };
 
 export interface PluginAgentsClient {
+  instructions: {
+    read(input: { agentId: string; companyId: string; path: string }): Promise<{ path: string; content: string | null; contentHash: string | null }>;
+    write(input: { agentId: string; companyId: string; path: string; content: string; baseHash: string | null }): Promise<{ contentHash: string | null; changed: boolean }>;
+  };
   getRuntimeIdentity(agentId: string, companyId: string): Promise<PluginAgentRuntimeIdentity | null>;
   /** Lifecycle reconciliation can install missing environment skills; task and recovery reads leave this false. */
   getRuntime(agentId: string, companyId: string, environmentId?: string, installEnvironmentSkills?: boolean): Promise<PluginAgentRuntimeState | null>;

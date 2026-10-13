@@ -1266,6 +1266,12 @@ export function createPluginWorkerHandle(
     if (!isRecord(params)) return null;
 
     const directCompanyId = readNonEmptyString(params.companyId);
+    if (method === "performAction" && isRecord(params.actorContext)) {
+      const companyId = readNonEmptyString(params.actorContext.companyId);
+      if (!companyId || (directCompanyId && directCompanyId !== companyId)) return null;
+      const userId = params.actorContext.type === "user" ? readNonEmptyString(params.actorContext.userId) : null;
+      return { companyId, ...(userId ? { actionUserId: userId } : {}) };
+    }
     if (directCompanyId) {
       if (method === "resourceLifecycle" && params.resourceType === "project" && readNonEmptyString(params.resourceId)) {
         return { companyId: directCompanyId, projectGit: { projectId: params.resourceId as string } };
@@ -1285,11 +1291,6 @@ export function createPluginWorkerHandle(
         }
       }
       return { companyId: directCompanyId };
-    }
-
-    if (method === "performAction" && isRecord(params.actorContext)) {
-      const companyId = readNonEmptyString(params.actorContext.companyId);
-      return companyId ? { companyId } : null;
     }
 
     if (method === "executeTool" && isRecord(params.runContext)) {

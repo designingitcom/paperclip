@@ -387,6 +387,38 @@ describe("plugin-worker-manager stderr failure context", () => {
     }
   });
 
+  it("passes authenticated user identity through performAction invocation scope", async () => {
+    const companiesGet = vi.fn(async (
+      params: { companyId: string },
+      context?: { invocationScope?: { companyId?: string | null; actionUserId?: string | null } | null },
+    ) => ({
+      id: params.companyId,
+      scopedCompanyId: context?.invocationScope?.companyId ?? null,
+      actionUserId: context?.invocationScope?.actionUserId ?? null,
+    }));
+    const handle = createPluginWorkerHandle("test.plugin", {
+      entrypointPath: INVOCATION_SCOPE_WORKER_ENTRYPOINT,
+      manifest: TEST_MANIFEST,
+      config: {},
+      instanceInfo: { instanceId: "instance-1", hostVersion: "1.0.0" },
+      apiVersion: 1,
+      hostHandlers: { "companies.get": companiesGet as never },
+    });
+    try {
+      await handle.start();
+      await expect(handle.call("performAction", {
+        key: "probe",
+        params: { mode: "echo", requestedCompanyId: "company-a" },
+        actorContext: { type: "user", userId: "user-1", agentId: null, runId: null, companyId: "company-a" },
+        renderEnvironment: null,
+      })).resolves.toEqual({ id: "company-a", scopedCompanyId: "company-a", actionUserId: "user-1" });
+      expect(companiesGet).toHaveBeenCalledWith(
+        { companyId: "company-a" },
+        { invocationScope: { companyId: "company-a", actionUserId: "user-1" }, traceparent: undefined, providerSpanBudget: { remaining: 256 } },
+      );
+    } finally { await handle.stop().catch(() => undefined); }
+  });
+
   it("passes echoed invocation scope to worker-to-host handlers", async () => {
     const companiesGet = vi.fn(async () => ({ id: "company-1" }) as Company);
     const handle = createPluginWorkerHandle("test.plugin", {
