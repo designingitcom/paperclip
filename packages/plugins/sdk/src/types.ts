@@ -1746,6 +1746,7 @@ export type PluginAgentRuntimeIdentity = Pick<PluginAgentRuntimeState, "revision
 
 export interface PluginAgentsClient {
   instructions: {
+    sourceSnapshot(input: { companyId: string; agentId: string; repositoryUrl: string; ref: string; paths: string[]; connectionId?: string }): Promise<{ commit: string; files: { path: string; content: string }[] }>;
     read(input: { agentId: string; companyId: string; path: string }): Promise<{ path: string; content: string | null; contentHash: string | null }>;
     write(input: { agentId: string; companyId: string; path: string; content: string; baseHash: string | null }): Promise<{ contentHash: string | null; changed: boolean }>;
   };
