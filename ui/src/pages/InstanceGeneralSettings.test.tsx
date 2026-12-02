@@ -238,7 +238,7 @@ describe("InstanceGeneralSettings instance status", () => {
     vi.clearAllMocks();
   });
 
-  it("shows the running version, deployed commit, and automatic backup health", async () => {
+  it("shows the upstream release, deployed commit, and automatic backup health", async () => {
     root = createRoot(container);
     flushSync(() => {
       root?.render(
@@ -249,7 +249,8 @@ describe("InstanceGeneralSettings instance status", () => {
     });
 
     await vi.waitFor(() => expect(container.textContent).toContain("Instance status"));
-    expect(container.textContent).toContain("2026.1117.0+23.git.1e1fcbd2b");
+    expect(container.textContent).toContain("Upstream release");
+    expect(container.textContent).toContain("v2026.1117.0+23.git.1e1fcbd2b");
     expect(container.textContent).toContain("1e1fcbd2bba");
     expect(container.textContent).toContain("Healthy");
   });
