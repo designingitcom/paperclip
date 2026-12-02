@@ -16,6 +16,7 @@
 
 import type {
   AnchorHTMLAttributes,
+  ReactNode,
   MouseEvent as ReactMouseEvent,
 } from "react";
 import type {
@@ -86,6 +87,10 @@ export interface PluginBridgeError {
  * @see PLUGIN_SPEC.md §19 — UI Extension Model
  */
 export interface PluginHostContext {
+  /** Current user's authorized, non-archived companies. Presentation only, never authorization. */
+  companies?: ReadonlyArray<{ id: string; name: string; issuePrefix: string }>;
+  companiesLoading?: boolean;
+  companiesUnavailable?: boolean;
   /** UUID of the currently active company, if any. */
   companyId: string | null;
   /** URL prefix for the current company (e.g. `"my-company"`). */
@@ -194,6 +199,8 @@ export interface HostLocation {
  * Host-managed navigation helpers for plugin UI.
  */
 export interface HostNavigation {
+  /** Switch via the native router, restricted to the current user's company list. */
+  navigateToCompany?(companyId: string, path: string): void;
   /**
    * Resolve a Paperclip-internal path using the active company prefix.
    *
@@ -267,6 +274,27 @@ export interface PluginDetailTabProps {
   context: PluginHostContext & {
     entityId: string;
     entityType: string;
+  };
+}
+
+/** A single installed contribution replaces the organization menu. The host
+ * reserves the trigger while loading and uses its built-in menu when absent,
+ * ambiguous, or on render failure.
+ * These values/callbacks are presentation context, never authorization. */
+export interface PluginOrganizationSwitcherProps {
+  organizationSwitcher: {
+    /** Host-local company branding, not an external account/organization label.
+     * Plugins resolve external organization identity at their owning service. */
+    currentCompany: { name: string; logoUrl: string | null } | null;
+    collapsed: boolean;
+    open: boolean;
+    onOpenChange(open: boolean): void;
+    /** Close mobile navigation before leaving the current organization. */
+    onNavigate(): void;
+    /** Host-owned logout preserves its session/cache invalidation behavior. */
+    onSignOut(): void;
+    signingOut: boolean;
+    renderIcon(name: string, logoUrl: string | null, inMenu: boolean): ReactNode;
   };
 }
 
