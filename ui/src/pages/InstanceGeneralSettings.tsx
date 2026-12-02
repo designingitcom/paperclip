@@ -88,6 +88,15 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   const showBackupRetention = !hiddenSettings.has("instance.general.backupRetention");
   const showFeedbackDataSharing = !hiddenSettings.has("instance.general.feedbackDataSharingPreference");
   const showSignOut = !hiddenSettings.has("instance.general.signOut");
+  const runningVersion = healthQuery.data?.version ?? healthQuery.data?.serverVersion ?? "Unavailable";
+  const runningCommit = healthQuery.data?.commit ? healthQuery.data.commit.slice(0, 12) : "Unavailable";
+  const backupHealth = healthQuery.data?.databaseBackup
+    ? healthQuery.data.databaseBackup.enabled
+      ? healthQuery.data.databaseBackup.status === "ok"
+        ? "Healthy"
+        : "Needs attention"
+      : "Disabled"
+    : "Not configured";
   const visibleTopics = [
     ...(showCensorUsernameInLogs ? ["log display"] : []),
     ...(showBackupRetention ? ["backup retention"] : []),
@@ -120,6 +129,22 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           {visibleActionError}
         </div>
       )}
+
+      <section>
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <h2 className="text-sm font-semibold">Instance status</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              Read-only details for the Paperclip build currently serving this instance.
+            </p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            <StatusBox label="Version" value={runningVersion} />
+            <StatusBox label="Deployed commit" value={runningCommit} />
+            <StatusBox label="Automatic backup" value={backupHealth} />
+          </div>
+        </div>
+      </section>
 
       {showDeploymentStatus && (
       <section>
