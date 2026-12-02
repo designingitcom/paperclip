@@ -89,6 +89,10 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   const showFeedbackDataSharing = !hiddenSettings.has("instance.general.feedbackDataSharingPreference");
   const showSignOut = !hiddenSettings.has("instance.general.signOut");
   const runningVersion = healthQuery.data?.version ?? healthQuery.data?.serverVersion ?? "Unavailable";
+  const upstreamRelease =
+    runningVersion === "Unavailable" || runningVersion.startsWith("v")
+      ? runningVersion
+      : `v${runningVersion}`;
   const runningCommit = healthQuery.data?.commit ? healthQuery.data.commit.slice(0, 12) : "Unavailable";
   const backupHealth = healthQuery.data?.databaseBackup
     ? healthQuery.data.databaseBackup.enabled
@@ -135,11 +139,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           <div className="space-y-1.5">
             <h2 className="text-sm font-semibold">Instance status</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Read-only details for the Paperclip build currently serving this instance.
+              Read-only details for the upstream Paperclip release and the exact custom build serving this instance.
             </p>
           </div>
           <div className="grid gap-3 md:grid-cols-3">
-            <StatusBox label="Version" value={runningVersion} />
+            <StatusBox label="Upstream release" value={upstreamRelease} />
             <StatusBox label="Deployed commit" value={runningCommit} />
             <StatusBox label="Automatic backup" value={backupHealth} />
           </div>
