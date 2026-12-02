@@ -28,6 +28,7 @@ export type CloudInstanceHealthStatus = {
 export type HealthStatus = {
   status: "ok" | "starting";
   version?: string;
+  serverVersion?: string;
   /** Commit of the running server; null when build metadata is unavailable. */
   commit?: string | null;
   deploymentMode?: "local_trusted" | "authenticated";
@@ -36,6 +37,11 @@ export type HealthStatus = {
   authReady?: boolean;
   bootstrapStatus?: "ready" | "bootstrap_pending";
   bootstrapInviteActive?: boolean;
+  /** Summary only; detailed backup metadata remains available to authenticated operators. */
+  databaseBackup?: {
+    enabled: boolean;
+    status: "ok" | "warning";
+  };
   /** The unclaimed Cloud app is ready; this response did not probe SQL. */
   warmStandby?: boolean;
   features?: {

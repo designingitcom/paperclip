@@ -29,11 +29,17 @@ vi.mock("../context/BreadcrumbContext", () => ({
 
 const SELF_HOSTED_HEALTH = {
   status: "ok" as const,
+  version: "2026.1117.0+23.git.1e1fcbd2b",
+  commit: "1e1fcbd2bba49994d0eff0ecef60626bb90817d5",
   deploymentMode: "authenticated" as const,
   deploymentExposure: "private" as const,
   authReady: true,
   bootstrapStatus: "ready" as const,
   bootstrapInviteActive: false,
+  databaseBackup: {
+    enabled: true,
+    status: "ok" as const,
+  },
 };
 
 const CLOUD_HEALTH = {
@@ -203,6 +209,49 @@ describe("InstanceGeneralSettings sign-out", () => {
 
     resolveSettings?.();
     await vi.waitFor(() => expect(signOutButton()?.disabled).toBe(false));
+  });
+});
+
+describe("InstanceGeneralSettings instance status", () => {
+  let container: HTMLDivElement;
+  let root: Root | null;
+  let queryClient: QueryClient;
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = null;
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    mockHealthApi.get.mockResolvedValue(SELF_HOSTED_HEALTH);
+    queryClient.setQueryData(queryKeys.health, SELF_HOSTED_HEALTH);
+    mockInstanceSettingsApi.getGeneral.mockResolvedValue({
+      censorUsernameInLogs: false,
+      feedbackDataSharingPreference: "not_allowed",
+      backupRetention: { dailyDays: 7, weeklyWeeks: 4, monthlyMonths: 1 },
+    });
+  });
+
+  afterEach(() => {
+    flushSync(() => root?.unmount());
+    queryClient.clear();
+    container.remove();
+    vi.clearAllMocks();
+  });
+
+  it("shows the running version, deployed commit, and automatic backup health", async () => {
+    root = createRoot(container);
+    flushSync(() => {
+      root?.render(
+        <QueryClientProvider client={queryClient}>
+          <InstanceGeneralSettings />
+        </QueryClientProvider>,
+      );
+    });
+
+    await vi.waitFor(() => expect(container.textContent).toContain("Instance status"));
+    expect(container.textContent).toContain("2026.1117.0+23.git.1e1fcbd2b");
+    expect(container.textContent).toContain("1e1fcbd2bba");
+    expect(container.textContent).toContain("Healthy");
   });
 });
 
