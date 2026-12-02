@@ -15,7 +15,7 @@
   "dependencies": {
     "@paperclipai/plugin-sdk": "workspace:*",
     "diff": "9.0.0",
-    "lucide-react": "1.38.0"
+    "lucide-react": "1.48.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
